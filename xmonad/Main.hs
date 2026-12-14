@@ -209,7 +209,6 @@ myCmds cfg conf =
     ("notif-dnd", spawn "qs ipc -c system-popups call notifications toggleDnd"),
     ("clip-to~/img.png", spawn $ cmdMaimSelect "~/img.png"),
     ("clip-to-feh", spawn $ cmdMaimSelect "/dev/stdout" ++ cmdPipeImgToClip ++ "&& xclip -selection clipboard -t image/png -o | feh -"),
-    ("clip-to-server", spawn "clipImgToNixPiHttp"),
     ("setactivesink", spawn "~/bin/setActiveSink"),
     ("tmuxattach", spawn "~/bin/tmuxattach.sh"),
     ("manPrompt", manPrompt (myXPConfig cfg)),
