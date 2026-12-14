@@ -11,6 +11,7 @@ import Data.Monoid (All (..))
 import Data.Typeable (Typeable)
 import Foreign.C.Types (CChar)
 import ExtraKeyCodes
+import FineResize (FineResize (..))
 import GridSelects (gsActionRunner, gsClaudeGoto, gsWindowGoto)
 import LayoutHook (myLayout)
 import PassFork
@@ -384,12 +385,14 @@ myKeys cfg conf@XConfig {XM.modMask = modm} =
       ((modm .|. shiftMask, xK_y), FN.toggleFloatAllNew >> FN.runLogHook),
       ((modm, xK_h), sendMessage Shrink),
       ((modm .|. shiftMask, xK_h), sendMessage MirrorShrink),
+      ((modm .|. controlMask, xK_h), sendMessage FineShrink),
       ((modm, xK_n), BRNG.focusDown),
       ((modm .|. shiftMask, xK_n), windows W.swapDown),
       ((modm, xK_e), BRNG.focusUp),
       ((modm .|. shiftMask, xK_e), windows W.swapUp),
       ((modm, xK_i), sendMessage Expand),
       ((modm .|. shiftMask, xK_i), sendMessage MirrorExpand),
+      ((modm .|. controlMask, xK_i), sendMessage FineExpand),
       ((modm, xK_o), namedScratchpadAction scratchpads "todo"),
       ((modm .|. shiftMask, xK_o), spawn "todofi.sh"),
       ((modm, xK_semicolon), namedScratchpadAction scratchpads "spotify"),

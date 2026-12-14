@@ -39,6 +39,8 @@ RESIZE
   Mod+i              Expand master
   Mod+Shift+h        Mirror shrink
   Mod+Shift+i        Mirror expand
+  Mod+Ctrl+h         Shrink master (1px)
+  Mod+Ctrl+i         Expand master (1px)
 
 WORKSPACES
 --------------------------------------------------------------------------------

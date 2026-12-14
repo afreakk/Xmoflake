@@ -3,6 +3,7 @@
 module LayoutHook (myLayout) where
 
 import AConfig (AConfig (..))
+import FineResize (fineResizable)
 import XMonad.Hooks.ManageDocks as MD
 import XMonad.Layout
 -- import BooleanLayout
@@ -54,7 +55,7 @@ myLayout cfg = gaps $ smartBorders $ MD.avoidStruts $ BRNG.boringWindows $ {-wra
     -- dynamicTiledSubTabbed = configurableNavigation noNavigateBorders $ subTabbedBottom tabcfg dynamicTiled
     -- dynamicTiled          = BooleanLayout isHogwarts hogwartsTiled tiled
     -- hogwartsTiled = reflectHoriz $ reflectVert $ Mirror tiled
-    tiled = ResizableTall nmaster delta ratio []
+    tiled = fineResizable $ ResizableTall nmaster delta ratio []
 
     -- The default number of windows in the master pane
     nmaster = 1
