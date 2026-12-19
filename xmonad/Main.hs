@@ -214,6 +214,7 @@ myCmds cfg conf =
     ("manPrompt", manPrompt (myXPConfig cfg)),
     ("optype", gsActionRunner (optypeCmds cfg) cfg),
     ("lock", spawn "xscreensaver-command -lock"),
+    ("screen-off", spawn "screen-off"),
     ("hibernate", spawn "systemctl hibernate"),
     ("keyboard-layout: norwegian", spawn "setxkbmap no"),
     ("keyboard-layout: us-customzz", spawn "setxkbmap -layout us-customzz"),
