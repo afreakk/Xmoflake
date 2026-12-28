@@ -32,6 +32,7 @@ import qualified XMonad.Hooks.FloatNext as FN
 import qualified XMonad.Hooks.ManageDocks as MD
 import qualified XMonad.Hooks.Modal as MDL
 import XMonad.Hooks.RefocusLast
+import XMonad.Hooks.ServerMode (serverModeEventHookF)
 import XMonad.Hooks.UrgencyHook
 import XMonad.Hooks.WorkspaceHistory (workspaceHistoryHook)
 import qualified XMonad.Layout.BoringWindows as BRNG
@@ -430,6 +431,14 @@ myKeys cfg conf@XConfig {XM.modMask = modm} =
 resetWorkspaceNames :: X ()
 resetWorkspaceNames = mapM_ (`setWorkspaceName` "") workspaceNames
 
+-- `xmonadctl -a XMONAD_RENAME "5 money"` names workspace 5; "5" alone clears it.
+renameFromClient :: String -> X ()
+renameFromClient s
+  | tag `elem` workspaceNames = setWorkspaceName tag (drop 1 rest)
+  | otherwise = trace ("XMONAD_RENAME: bad request " ++ show s)
+  where
+    (tag, rest) = break (== ' ') s
+
 workspaceNames :: [String]
 workspaceNames = map show $ [1 .. 9 :: Int] ++ [0]
 
@@ -537,6 +546,6 @@ defaults cfg =
       layoutHook = myLayout cfg,
       manageHook = myManageHook,
       startupHook = publishQuickshellWorkspaceState <+> publishModalMode,
-      handleEventHook = fixSteamFlicker,
+      handleEventHook = fixSteamFlicker <+> serverModeEventHookF "XMONAD_RENAME" renameFromClient,
       logHook = workspaceHistoryHook <+> hidePopupsOnFocusChange <+> publishQuickshellWorkspaceState <+> publishModalMode
     }
