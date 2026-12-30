@@ -1,6 +1,7 @@
 module GridSelects ( gsWithWindows, gsWindowGoto, gsClaudeGoto, gsActionRunner ) where
 
-import Data.List (isPrefixOf)
+import Data.Char (toUpper)
+import Data.List (elemIndex, isPrefixOf, sortOn, tails)
 import XMonad
 import XMonad.Util.NamedWindows (getName)
 import qualified XMonad.StackSet as W
@@ -43,8 +44,18 @@ claudeColorizer cfg w active = do
              else if claudeIdle `isPrefixOf` t then (cl_finecolor cfg, cl_bg cfg)
              else (cl_bg cfg, cl_fg cfg)
 
-gsActionRunner actions cfg = do
-    runSelectedAction (myGsConfig cfg) actions
+gsActionRunner actions cfg =
+    runSelectedAction ((myGsConfig cfg) {gs_rearranger = listOrder (map fst actions)}) actions
+
+-- GridSelect ranks search hits by how deep the match sits, then
+-- alphabetically. Break those ties by list order instead, so the
+-- list's order decides which hit gets picked first.
+listOrder :: [String] -> Rearranger a
+listOrder names search = return . sortOn rank
+  where
+    rank (s, _) = (depth s, maybe maxBound id (elemIndex s names))
+    depth s = length $ takeWhile (not . isPrefixOf (up search)) (tails (up s))
+    up = map toUpper
 
 
 -- configs
