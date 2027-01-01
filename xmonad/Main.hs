@@ -199,7 +199,7 @@ publishModalMode = do
           ++ ["Bank " ++ show (bank + 1) | bank /= 0]
       modeStr = case mMode of
         Just m | not (null m) -> m
-        _ -> intercalate " · " background
+        _ -> intercalate " | " background -- ASCII only: written byte-per-char below
   withDisplay $ \dpy -> do
     atom <- getAtom "_XMONAD_MODAL_MODE"
     utf8 <- getAtom "UTF8_STRING"
