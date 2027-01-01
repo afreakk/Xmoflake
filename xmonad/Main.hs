@@ -4,7 +4,7 @@ import AConfig (AConfig (..), HstNm (HstNm), getConfig, hstNmCond)
 import Calculator (calculatorPrompt)
 import Control.Monad (when)
 import Data.Char (ord)
-import Data.List (elemIndex, nub, sort)
+import Data.List (elemIndex, intercalate, nub, sort)
 import qualified Data.Map.Strict as M
 import Data.Maybe (mapMaybe)
 import Data.Monoid (All (..))
@@ -104,6 +104,34 @@ newtype LastFocusedWindow = LastFocusedWindow (Maybe Window)
 instance ExtensionClass LastFocusedWindow where
   initialValue = LastFocusedWindow Nothing
 
+------------------------------------------------------------------------
+-- Workspace banks: mod+minus flips mod+[1-9,0] (and its shift/ctrl/alt
+-- variants) between workspaces 1-9,0 and 11-20.
+
+newtype WorkspaceBank = WorkspaceBank Int
+  deriving (Typeable)
+
+instance ExtensionClass WorkspaceBank where
+  initialValue = WorkspaceBank 0
+
+workspaceBanks :: [[WorkspaceId]]
+workspaceBanks =
+  [ map show [1 .. 9 :: Int] ++ ["0"],
+    map show [11 .. 20 :: Int]
+  ]
+
+toggleWorkspaceBank :: X ()
+toggleWorkspaceBank = do
+  WorkspaceBank b <- XS.get
+  XS.put $ WorkspaceBank ((b + 1) `mod` length workspaceBanks)
+  publishModalMode
+
+-- Run f on the key'th workspace (0-based) of the active bank.
+withBankWorkspace :: Int -> (WorkspaceId -> X ()) -> X ()
+withBankWorkspace key f = do
+  WorkspaceBank b <- XS.get
+  f (workspaceBanks !! b !! key)
+
 isQuickshellPopup :: Window -> X Bool
 isQuickshellPopup w = do
   name <- runQuery title w
@@ -165,9 +193,13 @@ publishModalMode :: X ()
 publishModalMode = do
   mMode <- MDL.logMode
   floatAll <- FN.willFloatAllNew
-  let modeStr = case mMode of
+  WorkspaceBank bank <- XS.get
+  let background =
+        [autoFloatLabel | floatAll]
+          ++ ["Bank " ++ show (bank + 1) | bank /= 0]
+      modeStr = case mMode of
         Just m | not (null m) -> m
-        _ -> if floatAll then autoFloatLabel else ""
+        _ -> intercalate " · " background
   withDisplay $ \dpy -> do
     atom <- getAtom "_XMONAD_MODAL_MODE"
     utf8 <- getAtom "UTF8_STRING"
@@ -407,10 +439,11 @@ myKeys cfg conf@XConfig {XM.modMask = modm} =
       ((modm .|. shiftMask, xK_slash), namedScratchpadAction scratchpads "surfcam"),
       ((modm, xK_F1), namedScratchpadAction scratchpads "help"),
       ((modm, xK_Tab), nextWS),
-      ((modm .|. shiftMask, xK_Tab), prevWS)
+      ((modm .|. shiftMask, xK_Tab), prevWS),
+      ((modm, xK_minus), toggleWorkspaceBank)
     ]
-      ++ [ ((m .|. modm, k), f i)
-           | (i, k) <- zip workspaceNames workspaceKeys,
+      ++ [ ((m .|. modm, k), withBankWorkspace i f)
+           | (i, k) <- zip [0 ..] workspaceKeys,
              (f, m) <-
                [ (toggleOrView, 0),
                  (windows . W.shift, shiftMask),
@@ -440,7 +473,7 @@ renameFromClient s
     (tag, rest) = break (== ' ') s
 
 workspaceNames :: [String]
-workspaceNames = map show $ [1 .. 9 :: Int] ++ [0]
+workspaceNames = concat workspaceBanks
 
 workspaceKeys :: [KeySym]
 workspaceKeys = [xK_1 .. xK_9] ++ [xK_0]

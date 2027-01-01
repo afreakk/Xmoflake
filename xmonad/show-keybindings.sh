@@ -48,6 +48,7 @@ WORKSPACES
   Mod+Shift+[1-9,0]  Move window to workspace
   Mod+Ctrl+[1-9,0]   Swap with workspace
   Mod+Alt+[1-9,0]    Copy window to workspace
+  Mod+minus          Flip [1-9,0] to workspaces 11-20 and back
   Mod+Tab            Next workspace
   Mod+Shift+Tab      Previous workspace
   Mod+r              Rename workspace
